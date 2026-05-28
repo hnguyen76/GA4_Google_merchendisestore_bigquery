@@ -1,0 +1,5 @@
+GA4_Google_merchendisestore_bigquery.csv
+__pycache__/
+.pytest_cache/
+.venv/
+venv/

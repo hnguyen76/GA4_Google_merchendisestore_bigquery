@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Google Merchandise Store GA4 KPI Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18212f;
+      --muted: #5c6678;
+      --line: #d8dee8;
+      --panel: #ffffff;
+      --wash: #f4f7fb;
+      --green: #0f9f6e;
+      --blue: #2f6fed;
+      --amber: #d58a18;
+      --red: #c94a4a;
+      --teal: #168c96;
+      --shadow: 0 18px 50px rgba(24, 33, 47, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, #edf3f9 0, #f8fafc 360px, #ffffff 100%);
+    }
+
+    .dashboard {
+      width: min(1380px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    .hero {
+      min-height: 260px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.6fr);
+      gap: 20px;
+      align-items: end;
+      padding: 30px 0 24px;
+      border-bottom: 1px solid rgba(24, 33, 47, 0.12);
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--teal);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 920px;
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 4.2rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 780px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 1.03rem;
+      line-height: 1.65;
+    }
+
+    .report-meta {
+      display: grid;
+      gap: 10px;
+      justify-self: end;
+      width: min(100%, 360px);
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(24, 33, 47, 0.14);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .report-meta div {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .report-meta strong {
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(170px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+
+    .metric-card,
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 12px 34px rgba(24, 33, 47, 0.08);
+    }
+
+    .metric-card {
+      min-height: 142px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .metric-card p {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .metric-card strong {
+      display: block;
+      margin-top: 16px;
+      font-size: clamp(1.65rem, 2.5vw, 2.65rem);
+      line-height: 1.05;
+    }
+
+    .metric-card span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(340px, 0.75fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .chart-panel { min-height: 390px; }
+    .viz-panel { min-height: 0; }
+    .table-panel { min-height: 0; }
+
+    .panel-wide { grid-column: 1 / -1; }
+
+    .sidebar-stack {
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .panel-header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .chart {
+      width: 100%;
+      height: 318px;
+      min-height: 318px;
+    }
+
+    .chart svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .bars {
+      display: grid;
+      gap: 11px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: minmax(110px, 0.8fr) minmax(120px, 1.4fr) 74px;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    .bar-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #edf1f6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      min-width: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+    }
+
+    .bar-value {
+      color: var(--muted);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #eef2f6;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    td:last-child,
+    th:last-child {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .funnel {
+      display: grid;
+      gap: 10px;
+    }
+
+    .funnel-step {
+      display: grid;
+      grid-template-columns: minmax(120px, 0.8fr) minmax(130px, 1.4fr) 84px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .funnel-step strong {
+      font-size: 0.9rem;
+    }
+
+    .funnel-bar {
+      height: 30px;
+      background: #edf1f6;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .funnel-bar span {
+      display: block;
+      height: 100%;
+      min-width: 2px;
+      background: linear-gradient(90deg, var(--teal), var(--amber));
+    }
+
+    .insight-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .insight-list li {
+      padding-left: 14px;
+      border-left: 4px solid var(--green);
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .insight-tag {
+      display: inline-flex;
+      margin-bottom: 7px;
+      color: var(--teal);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .insight-list strong {
+      display: block;
+      color: var(--ink);
+      font-size: 0.94rem;
+      line-height: 1.3;
+    }
+
+    .insight-list p {
+      margin: 7px 0;
+      color: var(--muted);
+    }
+
+    .insight-list small {
+      display: block;
+      color: var(--ink);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 1100px) {
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .dashboard { width: min(100vw - 20px, 700px); padding-top: 12px; }
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .report-meta { justify-self: stretch; width: 100%; }
+      .metric-grid,
+      .section-grid { grid-template-columns: 1fr; }
+      .panel-wide { grid-column: auto; }
+      .chart-panel,
+      .viz-panel { min-height: 0; }
+      .chart { height: 300px; min-height: 300px; }
+      .bar-row,
+      .funnel-step {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .bar-value,
+      td:last-child,
+      th:last-child { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <main class="dashboard">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">GA4 BigQuery KPI Report</p>
+        <h1>Google Merchandise Store performance dashboard</h1>
+        <p class="subtitle">A static, GitHub Pages-ready executive dashboard built from the local GA4 export. It summarizes revenue, acquisition quality, engagement, ecommerce conversion, and high-value content without requiring a Streamlit app.</p>
+      </div>
+      <aside class="report-meta" aria-label="Report metadata">
+        <div><span>Period</span><strong>Nov 01, 2020 - Jan 31, 2021</strong></div>
+        <div><span>Generated</span><strong>2026-05-28 11:28:02</strong></div>
+        <div><span>Rows analyzed</span><strong>4,295,584</strong></div>
+        <div><span>Owner</span><strong>Created by Hieu Nguyen</strong></div>
+      </aside>
+    </section>
+
+    <section class="metric-grid" aria-label="KPI summary">
+
+          <article class="metric-card">
+            <p>Revenue</p>
+            <strong>$340,647</strong>
+            <span>AOV $63.41</span>
+          </article>
+
+          <article class="metric-card">
+            <p>Purchases</p>
+            <strong>5,372</strong>
+            <span>1.49% conversion</span>
+          </article>
+
+          <article class="metric-card">
+            <p>Sessions</p>
+            <strong>360,129</strong>
+            <span>67.2% engaged</span>
+          </article>
+
+          <article class="metric-card">
+            <p>Users</p>
+            <strong>270,154</strong>
+            <span>11.9 events/session</span>
+          </article>
+
+          <article class="metric-card">
+            <p>Events</p>
+            <strong>4,295,584</strong>
+            <span>70.3s avg engagement</span>
+          </article>
+    </section>
+
+    <section class="layout">
+      <div>
+        <article class="panel panel-wide chart-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Daily performance trend</h2>
+              <p>Sessions, purchases, and revenue by event date.</p>
+            </div>
+          </div>
+          <div id="trendChart" class="chart" role="img" aria-label="Daily sessions and revenue line chart"></div>
+        </article>
+
+        <div class="section-grid">
+          <article class="panel viz-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Conversion funnel</h2>
+                <p>Unique sessions reaching each ecommerce event.</p>
+              </div>
+            </div>
+            <div id="funnel" class="funnel"></div>
+          </article>
+
+          <article class="panel viz-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Traffic channels</h2>
+                <p>Session starts by source and medium.</p>
+              </div>
+            </div>
+            <div id="channels" class="bars"></div>
+          </article>
+        </div>
+
+        <div class="section-grid">
+          <article class="panel viz-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Top countries</h2>
+                <p>Session demand by visitor geography.</p>
+              </div>
+            </div>
+            <div id="countries" class="bars"></div>
+          </article>
+
+          <article class="panel viz-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Device mix</h2>
+                <p>Session starts by device category.</p>
+              </div>
+            </div>
+            <div id="devices" class="bars"></div>
+          </article>
+        </div>
+      </div>
+
+      <aside class="sidebar-stack">
+        <article class="panel insights-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Business insights</h2>
+              <p>Implications and recommended actions for stakeholders.</p>
+            </div>
+          </div>
+          <ul class="insight-list" id="insights"></ul>
+        </article>
+
+        <article class="panel viz-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Top events</h2>
+              <p>Largest GA4 event categories.</p>
+            </div>
+          </div>
+          <div id="events" class="bars"></div>
+        </article>
+      </aside>
+    </section>
+
+    <section class="section-grid">
+      <article class="panel table-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Top pages</h2>
+            <p>Most viewed page titles.</p>
+          </div>
+        </div>
+        <div id="pages"></div>
+      </article>
+
+      <article class="panel table-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Daily ecommerce table</h2>
+            <p>Recent rows from the reporting period.</p>
+          </div>
+        </div>
+        <div id="dailyTable"></div>
+      </article>
+    </section>
+
+    <footer>
+      <span>Created by Hieu Nguyen</span>
+      <span>Static dashboard: GitHub Pages compatible, no Streamlit required.</span>
+    </footer>
+  </main>
+
+  <script id="summary-data" type="application/json">{"metadata":{"title":"Google Merchandise Store GA4 KPI Dashboard","created_by":"Created by Hieu Nguyen","source_file":"GA4_Google_merchendisestore_bigquery.csv","generated_at":"2026-05-28 11:28:02","date_range":{"start":"Nov 01, 2020","end":"Jan 31, 2021","start_key":"20201101","end_key":"20210131"},"raw_rows":4295584},"kpis":{"total_revenue":340647.0,"total_purchases":5372,"total_events":4295584,"total_users":270154,"total_sessions":360129,"engaged_sessions":241932,"engagement_rate":67.18,"conversion_rate":1.49,"average_order_value":63.41,"events_per_session":11.93,"average_engagement_seconds":70.3},"daily":[{"date":"20201101","label":"Nov 01","events":31272,"users":2365,"sessions":2625,"revenue":773.0,"purchases":14,"conversion_rate":0.53,"avg_engagement_seconds":95.9},{"date":"20201102","label":"Nov 02","events":48388,"users":3262,"sessions":3731,"revenue":4789.0,"purchases":49,"conversion_rate":1.31,"avg_engagement_seconds":73.3},{"date":"20201103","label":"Nov 03","events":61672,"users":4648,"sessions":5356,"revenue":3313.0,"purchases":49,"conversion_rate":0.91,"avg_engagement_seconds":65.9},{"date":"20201104","label":"Nov 04","events":51866,"users":3734,"sessions":4344,"revenue":2197.0,"purchases":46,"conversion_rate":1.06,"avg_engagement_seconds":70.2},{"date":"20201105","label":"Nov 05","events":51952,"users":3272,"sessions":3846,"revenue":1792.0,"purchases":26,"conversion_rate":0.68,"avg_engagement_seconds":78.9},{"date":"20201106","label":"Nov 06","events":49004,"users":2813,"sessions":3332,"revenue":3438.0,"purchases":58,"conversion_rate":1.74,"avg_engagement_seconds":91.2},{"date":"20201107","label":"Nov 07","events":34309,"users":2004,"sessions":2283,"revenue":2531.0,"purchases":31,"conversion_rate":1.36,"avg_engagement_seconds":95.5},{"date":"20201108","label":"Nov 08","events":30137,"users":1919,"sessions":2170,"revenue":3760.0,"purchases":32,"conversion_rate":1.47,"avg_engagement_seconds":84.1},{"date":"20201109","label":"Nov 09","events":44756,"users":2805,"sessions":3282,"revenue":2154.0,"purchases":52,"conversion_rate":1.58,"avg_engagement_seconds":83.1},{"date":"20201110","label":"Nov 10","events":51195,"users":3260,"sessions":3835,"revenue":4041.0,"purchases":64,"conversion_rate":1.67,"avg_engagement_seconds":85.0},{"date":"20201111","label":"Nov 11","events":51941,"users":3296,"sessions":3820,"revenue":4428.0,"purchases":64,"conversion_rate":1.68,"avg_engagement_seconds":85.4},{"date":"20201112","label":"Nov 12","events":49166,"users":3179,"sessions":3702,"revenue":3349.0,"purchases":54,"conversion_rate":1.46,"avg_engagement_seconds":96.3},{"date":"20201113","label":"Nov 13","events":50358,"users":2860,"sessions":3347,"revenue":5750.0,"purchases":78,"conversion_rate":2.33,"avg_engagement_seconds":97.0},{"date":"20201114","label":"Nov 14","events":34039,"users":2076,"sessions":2369,"revenue":2338.0,"purchases":30,"conversion_rate":1.27,"avg_engagement_seconds":94.2},{"date":"20201115","label":"Nov 15","events":31195,"users":1957,"sessions":2214,"revenue":1483.0,"purchases":21,"conversion_rate":0.95,"avg_engagement_seconds":82.4},{"date":"20201116","label":"Nov 16","events":49320,"users":3085,"sessions":3541,"revenue":5046.0,"purchases":69,"conversion_rate":1.95,"avg_engagement_seconds":85.4},{"date":"20201117","label":"Nov 17","events":59789,"users":3449,"sessions":4079,"revenue":6227.0,"purchases":98,"conversion_rate":2.4,"avg_engagement_seconds":95.4},{"date":"20201118","label":"Nov 18","events":55456,"users":3505,"sessions":4133,"revenue":4153.0,"purchases":59,"conversion_rate":1.43,"avg_engagement_seconds":87.8},{"date":"20201119","label":"Nov 19","events":53932,"users":3566,"sessions":4197,"revenue":2915.0,"purchases":46,"conversion_rate":1.1,"avg_engagement_seconds":79.9},{"date":"20201120","label":"Nov 20","events":57894,"users":3477,"sessions":4141,"revenue":4396.0,"purchases":65,"conversion_rate":1.57,"avg_engagement_seconds":90.6},{"date":"20201121","label":"Nov 21","events":41980,"users":2755,"sessions":3198,"revenue":2168.0,"purchases":35,"conversion_rate":1.09,"avg_engagement_seconds":104.9},{"date":"20201122","label":"Nov 22","events":36446,"users":2359,"sessions":2689,"revenue":1714.0,"purchases":31,"conversion_rate":1.15,"avg_engagement_seconds":90.5},{"date":"20201123","label":"Nov 23","events":52844,"users":3421,"sessions":3968,"revenue":4241.0,"purchases":72,"conversion_rate":1.81,"avg_engagement_seconds":82.8},{"date":"20201124","label":"Nov 24","events":62971,"users":3821,"sessions":4441,"revenue":7382.0,"purchases":108,"conversion_rate":2.43,"avg_engagement_seconds":98.3},{"date":"20201125","label":"Nov 25","events":64469,"users":3988,"sessions":4619,"revenue":7674.0,"purchases":100,"conversion_rate":2.16,"avg_engagement_seconds":98.4},{"date":"20201126","label":"Nov 26","events":54681,"users":3626,"sessions":4190,"revenue":4133.0,"purchases":57,"conversion_rate":1.36,"avg_engagement_seconds":87.3},{"date":"20201127","label":"Nov 27","events":54254,"users":3512,"sessions":3985,"revenue":6523.0,"purchases":94,"conversion_rate":2.36,"avg_engagement_seconds":93.8},{"date":"20201128","label":"Nov 28","events":44643,"users":3010,"sessions":3396,"revenue":6255.0,"purchases":78,"conversion_rate":2.3,"avg_engagement_seconds":87.5},{"date":"20201129","label":"Nov 29","events":42169,"users":2887,"sessions":3262,"revenue":3862.0,"purchases":51,"conversion_rate":1.56,"avg_engagement_seconds":80.6},{"date":"20201130","label":"Nov 30","events":70614,"users":3971,"sessions":4593,"revenue":11956.0,"purchases":139,"conversion_rate":3.03,"avg_engagement_seconds":98.3},{"date":"20201201","label":"Dec 01","events":71804,"users":4308,"sessions":5000,"revenue":6203.0,"purchases":106,"conversion_rate":2.12,"avg_engagement_seconds":92.2},{"date":"20201202","label":"Dec 02","events":66832,"users":4101,"sessions":4814,"revenue":5144.0,"purchases":81,"conversion_rate":1.68,"avg_engagement_seconds":84.5},{"date":"20201203","label":"Dec 03","events":71689,"users":4464,"sessions":5200,"revenue":4277.0,"purchases":89,"conversion_rate":1.71,"avg_engagement_seconds":86.6},{"date":"20201204","label":"Dec 04","events":69393,"users":4131,"sessions":4725,"revenue":6398.0,"purchases":95,"conversion_rate":2.01,"avg_engagement_seconds":93.8},{"date":"20201205","label":"Dec 05","events":49528,"users":3082,"sessions":3510,"revenue":6325.0,"purchases":86,"conversion_rate":2.45,"avg_engagement_seconds":91.8},{"date":"20201206","label":"Dec 06","events":42828,"users":2948,"sessions":3339,"revenue":2328.0,"purchases":42,"conversion_rate":1.26,"avg_engagement_seconds":79.9},{"date":"20201207","label":"Dec 07","events":71632,"users":4709,"sessions":5461,"revenue":8415.0,"purchases":108,"conversion_rate":1.98,"avg_engagement_seconds":80.1},{"date":"20201208","label":"Dec 08","events":92199,"users":6689,"sessions":7588,"revenue":8687.0,"purchases":121,"conversion_rate":1.59,"avg_engagement_seconds":71.5},{"date":"20201209","label":"Dec 09","events":82315,"users":5531,"sessions":6290,"revenue":10487.0,"purchases":146,"conversion_rate":2.32,"avg_engagement_seconds":81.1},{"date":"20201210","label":"Dec 10","events":80855,"users":5241,"sessions":6011,"revenue":10698.0,"purchases":142,"conversion_rate":2.36,"avg_engagement_seconds":84.1},{"date":"20201211","label":"Dec 11","events":75780,"users":4948,"sessions":5617,"revenue":10400.0,"purchases":160,"conversion_rate":2.85,"avg_engagement_seconds":88.9},{"date":"20201212","label":"Dec 12","events":56146,"users":3750,"sessions":4143,"revenue":6284.0,"purchases":106,"conversion_rate":2.56,"avg_engagement_seconds":82.9},{"date":"20201213","label":"Dec 13","events":46886,"users":3402,"sessions":3710,"revenue":4395.0,"purchases":74,"conversion_rate":1.99,"avg_engagement_seconds":74.5},{"date":"20201214","label":"Dec 14","events":66082,"users":4552,"sessions":5106,"revenue":8407.0,"purchases":97,"conversion_rate":1.9,"avg_engagement_seconds":79.6},{"date":"20201215","label":"Dec 15","events":72774,"users":4992,"sessions":5759,"revenue":9610.0,"purchases":138,"conversion_rate":2.4,"avg_engagement_seconds":83.1},{"date":"20201216","label":"Dec 16","events":67497,"users":4820,"sessions":5542,"revenue":11479.0,"purchases":142,"conversion_rate":2.56,"avg_engagement_seconds":76.5},{"date":"20201217","label":"Dec 17","events":63887,"users":4711,"sessions":5356,"revenue":6595.0,"purchases":124,"conversion_rate":2.32,"avg_engagement_seconds":76.1},{"date":"20201218","label":"Dec 18","events":56742,"users":4261,"sessions":4843,"revenue":6591.0,"purchases":106,"conversion_rate":2.19,"avg_engagement_seconds":74.9},{"date":"20201219","label":"Dec 19","events":37342,"users":3236,"sessions":3595,"revenue":2767.0,"purchases":51,"conversion_rate":1.42,"avg_engagement_seconds":68.6},{"date":"20201220","label":"Dec 20","events":30071,"users":2966,"sessions":3296,"revenue":1399.0,"purchases":20,"conversion_rate":0.61,"avg_engagement_seconds":55.4},{"date":"20201221","label":"Dec 21","events":42623,"users":3627,"sessions":4017,"revenue":3383.0,"purchases":52,"conversion_rate":1.29,"avg_engagement_seconds":66.4},{"date":"20201222","label":"Dec 22","events":44519,"users":3405,"sessions":3848,"revenue":3071.0,"purchases":59,"conversion_rate":1.53,"avg_engagement_seconds":76.1},{"date":"20201223","label":"Dec 23","events":40040,"users":3123,"sessions":3448,"revenue":4418.0,"purchases":67,"conversion_rate":1.94,"avg_engagement_seconds":72.5},{"date":"20201224","label":"Dec 24","events":26139,"users":2601,"sessions":2804,"revenue":1192.0,"purchases":23,"conversion_rate":0.82,"avg_engagement_seconds":56.0},{"date":"20201225","label":"Dec 25","events":21355,"users":2491,"sessions":2648,"revenue":552.0,"purchases":17,"conversion_rate":0.64,"avg_engagement_seconds":42.9},{"date":"20201226","label":"Dec 26","events":22121,"users":2472,"sessions":2677,"revenue":725.0,"purchases":16,"conversion_rate":0.6,"avg_engagement_seconds":49.7},{"date":"20201227","label":"Dec 27","events":22496,"users":2493,"sessions":2680,"revenue":1161.0,"purchases":20,"conversion_rate":0.75,"avg_engagement_seconds":46.5},{"date":"20201228","label":"Dec 28","events":32576,"users":3042,"sessions":3358,"revenue":2018.0,"purchases":35,"conversion_rate":1.04,"avg_engagement_seconds":54.7},{"date":"20201229","label":"Dec 29","events":33975,"users":3124,"sessions":3439,"revenue":1418.0,"purchases":24,"conversion_rate":0.7,"avg_engagement_seconds":51.6},{"date":"20201230","label":"Dec 30","events":30062,"users":2955,"sessions":3215,"revenue":1582.0,"purchases":36,"conversion_rate":1.12,"avg_engagement_seconds":49.4},{"date":"20201231","label":"Dec 31","events":24537,"users":2444,"sessions":2629,"revenue":2577.0,"purchases":24,"conversion_rate":0.91,"avg_engagement_seconds":46.6},{"date":"20210101","label":"Jan 01","events":22096,"users":2160,"sessions":2311,"revenue":961.0,"purchases":13,"conversion_rate":0.56,"avg_engagement_seconds":55.2},{"date":"20210102","label":"Jan 02","events":23599,"users":2581,"sessions":2734,"revenue":1026.0,"purchases":14,"conversion_rate":0.51,"avg_engagement_seconds":41.5},{"date":"20210103","label":"Jan 03","events":24743,"users":2579,"sessions":2791,"revenue":552.0,"purchases":14,"conversion_rate":0.5,"avg_engagement_seconds":43.6},{"date":"20210104","label":"Jan 04","events":31395,"users":3079,"sessions":3373,"revenue":834.0,"purchases":16,"conversion_rate":0.47,"avg_engagement_seconds":48.0},{"date":"20210105","label":"Jan 05","events":42827,"users":4101,"sessions":4495,"revenue":1119.0,"purchases":28,"conversion_rate":0.62,"avg_engagement_seconds":50.4},{"date":"20210106","label":"Jan 06","events":56076,"users":5486,"sessions":6002,"revenue":2000.0,"purchases":31,"conversion_rate":0.52,"avg_engagement_seconds":43.7},{"date":"20210107","label":"Jan 07","events":44473,"users":4171,"sessions":4668,"revenue":1452.0,"purchases":26,"conversion_rate":0.56,"avg_engagement_seconds":46.0},{"date":"20210108","label":"Jan 08","events":41201,"users":3803,"sessions":4266,"revenue":1699.0,"purchases":34,"conversion_rate":0.8,"avg_engagement_seconds":48.8},{"date":"20210109","label":"Jan 09","events":31630,"users":2958,"sessions":3268,"revenue":1363.0,"purchases":20,"conversion_rate":0.61,"avg_engagement_seconds":51.0},{"date":"20210110","label":"Jan 10","events":27429,"users":2772,"sessions":3005,"revenue":974.0,"purchases":14,"conversion_rate":0.47,"avg_engagement_seconds":43.4},{"date":"20210111","label":"Jan 11","events":38144,"users":3606,"sessions":3958,"revenue":1426.0,"purchases":27,"conversion_rate":0.68,"avg_engagement_seconds":47.4},{"date":"20210112","label":"Jan 12","events":48498,"users":4195,"sessions":4730,"revenue":2547.0,"purchases":48,"conversion_rate":1.01,"avg_engagement_seconds":53.0},{"date":"20210113","label":"Jan 13","events":45541,"users":4131,"sessions":4577,"revenue":1858.0,"purchases":36,"conversion_rate":0.79,"avg_engagement_seconds":49.2},{"date":"20210114","label":"Jan 14","events":45685,"users":3909,"sessions":4374,"revenue":3191.0,"purchases":53,"conversion_rate":1.21,"avg_engagement_seconds":56.6},{"date":"20210115","label":"Jan 15","events":40405,"users":3550,"sessions":3941,"revenue":2071.0,"purchases":47,"conversion_rate":1.19,"avg_engagement_seconds":54.1},{"date":"20210116","label":"Jan 16","events":30261,"users":2892,"sessions":3183,"revenue":1406.0,"purchases":26,"conversion_rate":0.82,"avg_engagement_seconds":48.1},{"date":"20210117","label":"Jan 17","events":27064,"users":2716,"sessions":2991,"revenue":481.0,"purchases":14,"conversion_rate":0.47,"avg_engagement_seconds":46.2},{"date":"20210118","label":"Jan 18","events":32358,"users":3226,"sessions":3616,"revenue":1182.0,"purchases":18,"conversion_rate":0.5,"avg_engagement_seconds":42.8},{"date":"20210119","label":"Jan 19","events":50474,"users":3713,"sessions":4190,"revenue":3756.0,"purchases":49,"conversion_rate":1.17,"avg_engagement_seconds":67.4},{"date":"20210120","label":"Jan 20","events":64109,"users":4222,"sessions":4818,"revenue":6662.0,"purchases":95,"conversion_rate":1.97,"avg_engagement_seconds":79.6},{"date":"20210121","label":"Jan 21","events":52686,"users":4198,"sessions":4697,"revenue":4206.0,"purchases":52,"conversion_rate":1.11,"avg_engagement_seconds":60.1},{"date":"20210122","label":"Jan 22","events":49922,"users":3605,"sessions":4101,"revenue":5413.0,"purchases":98,"conversion_rate":2.39,"avg_engagement_seconds":54.9},{"date":"20210123","label":"Jan 23","events":34322,"users":2824,"sessions":3144,"revenue":2747.0,"purchases":43,"conversion_rate":1.37,"avg_engagement_seconds":45.0},{"date":"20210124","label":"Jan 24","events":31702,"users":2701,"sessions":2977,"revenue":2408.0,"purchases":36,"conversion_rate":1.21,"avg_engagement_seconds":42.7},{"date":"20210125","label":"Jan 25","events":41718,"users":3507,"sessions":3919,"revenue":3353.0,"purchases":61,"conversion_rate":1.56,"avg_engagement_seconds":55.5},{"date":"20210126","label":"Jan 26","events":42232,"users":3586,"sessions":4099,"revenue":1259.0,"purchases":55,"conversion_rate":1.34,"avg_engagement_seconds":38.1},{"date":"20210127","label":"Jan 27","events":48665,"users":4017,"sessions":4606,"revenue":457.0,"purchases":54,"conversion_rate":1.17,"avg_engagement_seconds":43.5},{"date":"20210128","label":"Jan 28","events":43131,"users":3735,"sessions":4228,"revenue":128.0,"purchases":69,"conversion_rate":1.63,"avg_engagement_seconds":40.2},{"date":"20210129","label":"Jan 29","events":40877,"users":3386,"sessions":3799,"revenue":190.0,"purchases":54,"conversion_rate":1.42,"avg_engagement_seconds":40.3},{"date":"20210130","label":"Jan 30","events":30395,"users":2610,"sessions":2908,"revenue":159.0,"purchases":31,"conversion_rate":1.07,"avg_engagement_seconds":39.6},{"date":"20210131","label":"Jan 31","events":26489,"users":2546,"sessions":2849,"revenue":0.0,"purchases":19,"conversion_rate":0.67,"avg_engagement_seconds":36.3}],"funnel":[{"event":"session_start","label":"Sessions","sessions":354857,"overall_rate":100.0,"step_rate":100.0},{"event":"view_item","label":"Viewed item","sessions":77020,"overall_rate":21.7,"step_rate":21.7},{"event":"add_to_cart","label":"Added to cart","sessions":15188,"overall_rate":4.28,"step_rate":19.72},{"event":"begin_checkout","label":"Started checkout","sessions":11106,"overall_rate":3.13,"step_rate":73.12},{"event":"add_shipping_info","label":"Added shipping","sessions":11105,"overall_rate":3.13,"step_rate":99.99},{"event":"add_payment_info","label":"Added payment","sessions":6815,"overall_rate":1.92,"step_rate":61.37},{"event":"purchase","label":"Purchased","sessions":4848,"overall_rate":1.37,"step_rate":71.14}],"top_events":[{"name":"page_view","value":1350428},{"name":"user_engagement","value":1058721},{"name":"scroll","value":493072},{"name":"view_item","value":386068},{"name":"session_start","value":354970},{"name":"first_visit","value":257462},{"name":"view_promotion","value":190104},{"name":"add_to_cart","value":58543},{"name":"begin_checkout","value":38757},{"name":"select_item","value":31007},{"name":"view_search_results","value":26172},{"name":"add_shipping_info","value":19722}],"top_devices":[{"name":"desktop","value":205978},{"name":"mobile","value":141111},{"name":"tablet","value":7881}],"top_countries":[{"name":"United States","value":155887},{"name":"India","value":33259},{"name":"Canada","value":26423},{"name":"United Kingdom","value":11156},{"name":"France","value":7057},{"name":"Spain","value":6588},{"name":"Germany","value":6299},{"name":"China","value":6159},{"name":"Taiwan","value":5980},{"name":"Italy","value":4938},{"name":"Japan","value":4680},{"name":"Singapore","value":4656}],"top_channels":[{"name":"(direct) / (none)","value":155649},{"name":"google / organic","value":111519},{"name":"(direct) / referral","value":34118},{"name":"shop.googlemerchandisestore.com / referral","value":28060},{"name":"google / cpc","value":15538},{"name":"(direct) / organic","value":10084},{"name":"(direct) / cpc","value":1},{"name":"google / (none)","value":1}],"top_pages":[{"name":"Home","value":256778},{"name":"Google Online Store","value":104548},{"name":"Apparel | Google Merchandise Store","value":81697},{"name":"Shopping Cart","value":78888},{"name":"The Google Merchandise Store - Log In","value":47774},{"name":"Men's / Unisex | Apparel | Google Merchandise Store","value":46388},{"name":"YouTube | Shop by Brand | Google Merchandise Store","value":40361},{"name":"Sale | Google Merchandise Store","value":38334},{"name":"New | Google Merchandise Store","value":28506},{"name":"Google Dino Game Tee","value":27476},{"name":"Store search results","value":27316},{"name":"Drinkware | Lifestyle | Google Merchandise Store","value":25617}],"business_insights":[{"category":"Revenue","title":"Holiday period carried ecommerce performance","insight":"The strongest revenue day was Nov 30 at $11,956. Dec 2020 was the top month with $158,986 from 2,407 purchases.","recommended_action":"Use the winning holiday product mix and promotion calendar as the baseline for future seasonal campaigns."},{"category":"Funnel","title":"Product discovery is the largest conversion constraint","insight":"The biggest funnel loss is from Sessions to Viewed item: 277,837 sessions drop off, a 78.3% step loss.","recommended_action":"Improve landing-page paths into category and product pages with clearer merchandising, search, and above-the-fold product entry points."},{"category":"Checkout","title":"Checkout intent is valuable but still leaks revenue","insight":"11,106 sessions started checkout and 4,848 reached purchase, a 43.7% checkout-to-purchase completion rate.","recommended_action":"Prioritize checkout friction checks around shipping clarity, payment errors, promo-code handling, and trust signals."},{"category":"Acquisition","title":"Direct and organic traffic dominate demand","insight":"(direct) / (none) contributes 155,649 sessions (43.9% of session starts), followed by google / organic at 111,519 sessions.","recommended_action":"Protect organic visibility and tighten campaign tagging so high-intent traffic is not over-attributed to direct."},{"category":"Market","title":"Demand is concentrated in a few core countries","insight":"United States is the largest market with 155,887 sessions (43.9%). The top three countries combine for 60.7% of session starts.","recommended_action":"Keep the United States experience fully optimized while testing localized shipping, currency, and messaging for India and Canada."},{"category":"Experience","title":"Desktop leads, but mobile is too large to treat as secondary","insight":"Desktop accounts for 58.0% of tracked device sessions. Mobile and tablet still represent the remaining 42.0%.","recommended_action":"Audit mobile product discovery and checkout usability before the next campaign period."},{"category":"Content","title":"The home page is the primary merchandising gateway","insight":"Home generated 256,778 views, 19.0% of all page_view events.","recommended_action":"Use the home page to route shoppers into the highest-margin categories and make campaign landing paths measurable."}]}</script>
+  <script>
+    const summary = JSON.parse(document.getElementById('summary-data').textContent);
+    const fmt = new Intl.NumberFormat('en-US');
+    const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+    const colors = { blue: '#2f6fed', green: '#0f9f6e', amber: '#d58a18', red: '#c94a4a', teal: '#168c96', ink: '#18212f', muted: '#5c6678', line: '#d8dee8' };
+
+    function escapeText(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+
+    function renderBars(id, items, formatter = fmt.format) {
+      const el = document.getElementById(id);
+      const max = Math.max(...items.map((item) => item.value), 1);
+      el.innerHTML = items.map((item) => `
+        <div class="bar-row" title="${escapeText(item.name)}">
+          <div class="bar-label">${escapeText(item.name)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.max((item.value / max) * 100, 1)}%"></div></div>
+          <div class="bar-value">${formatter(item.value)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderFunnel() {
+      const el = document.getElementById('funnel');
+      const max = Math.max(...summary.funnel.map((item) => item.sessions), 1);
+      el.innerHTML = summary.funnel.map((item) => `
+        <div class="funnel-step">
+          <strong>${escapeText(item.label)}</strong>
+          <div class="funnel-bar"><span style="width:${Math.max((item.sessions / max) * 100, 1)}%"></span></div>
+          <div class="bar-value">${fmt.format(item.sessions)}<br>${item.overall_rate.toFixed(1)}%</div>
+        </div>
+      `).join('');
+    }
+
+    function renderTrend() {
+      const data = summary.daily;
+      const el = document.getElementById('trendChart');
+      const width = 980;
+      const height = 320;
+      const pad = { top: 28, right: 70, bottom: 66, left: 64 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+      const maxSessions = Math.max(...data.map((d) => d.sessions), 1);
+      const maxRevenue = Math.max(...data.map((d) => d.revenue), 1);
+      const x = (i) => pad.left + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
+      const ySessions = (v) => pad.top + plotH - (v / maxSessions) * plotH;
+      const yRevenue = (v) => pad.top + plotH - (v / maxRevenue) * plotH;
+      const line = (accessor, yScale) => data.map((d, i) => `${i === 0 ? 'M' : 'L'} ${x(i).toFixed(1)} ${yScale(accessor(d)).toFixed(1)}`).join(' ');
+      const area = `${line((d) => d.sessions, ySessions)} L ${x(data.length - 1)} ${pad.top + plotH} L ${pad.left} ${pad.top + plotH} Z`;
+      const ticks = [0, 0.25, 0.5, 0.75, 1];
+      const axisTickIndexes = [];
+      data.forEach((day, i) => {
+        if (i === 0 || day.date.endsWith('01')) axisTickIndexes.push(i);
+      });
+      if (!axisTickIndexes.includes(data.length - 1)) axisTickIndexes.push(data.length - 1);
+      const axisTicks = [...new Set(axisTickIndexes)].sort((a, b) => a - b).map((idx) => {
+        const parts = data[idx].label.split(' ');
+        return {
+          idx,
+          month: parts[0],
+          dayNumber: parts[1],
+          anchor: idx === 0 ? 'start' : idx === data.length - 1 ? 'end' : 'middle',
+          offset: idx === 0 ? 4 : idx === data.length - 1 ? -4 : 0
+        };
+      });
+
+      el.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" width="100%" height="100%" preserveAspectRatio="none">
+          ${ticks.map((t) => `<line x1="${pad.left}" x2="${width - pad.right}" y1="${pad.top + plotH - plotH * t}" y2="${pad.top + plotH - plotH * t}" stroke="${colors.line}" stroke-width="1"/>`).join('')}
+          <line x1="${pad.left}" x2="${width - pad.right}" y1="${pad.top + plotH}" y2="${pad.top + plotH}" stroke="${colors.ink}" stroke-opacity="0.28" stroke-width="1.2"/>
+          ${axisTicks.map((tick) => `<line x1="${x(tick.idx)}" x2="${x(tick.idx)}" y1="${pad.top}" y2="${pad.top + plotH}" stroke="${colors.line}" stroke-width="1" stroke-dasharray="4 8"/>`).join('')}
+          <path d="${area}" fill="${colors.blue}" opacity="0.10"></path>
+          <path d="${line((d) => d.sessions, ySessions)}" fill="none" stroke="${colors.blue}" stroke-width="4" stroke-linecap="round"></path>
+          <path d="${line((d) => d.revenue, yRevenue)}" fill="none" stroke="${colors.green}" stroke-width="4" stroke-linecap="round"></path>
+          ${data.map((d, i) => `<circle cx="${x(i)}" cy="${yRevenue(d.revenue)}" r="3" fill="${colors.green}"><title>${escapeText(d.label)} revenue: ${money.format(d.revenue)}</title></circle>`).join('')}
+          ${axisTicks.map((tick) => `
+            <text x="${x(tick.idx) + tick.offset}" y="${height - 36}" text-anchor="${tick.anchor}" fill="${colors.ink}" font-size="13" font-weight="700">${escapeText(tick.month)}</text>
+            <text x="${x(tick.idx) + tick.offset}" y="${height - 18}" text-anchor="${tick.anchor}" fill="${colors.muted}" font-size="12">${escapeText(tick.dayNumber)}</text>
+          `).join('')}
+          <text x="${pad.left}" y="16" fill="${colors.blue}" font-size="13" font-weight="700">Sessions</text>
+          <text x="${width - pad.right}" y="16" fill="${colors.green}" font-size="13" font-weight="700" text-anchor="end">Revenue</text>
+        </svg>
+      `;
+    }
+
+    function renderTables() {
+      const pageRows = summary.top_pages.map((item, i) => `
+        <tr><td>${i + 1}</td><td>${escapeText(item.name)}</td><td>${fmt.format(item.value)}</td></tr>
+      `).join('');
+      document.getElementById('pages').innerHTML = `
+        <table><thead><tr><th>#</th><th>Page</th><th>Views</th></tr></thead><tbody>${pageRows}</tbody></table>
+      `;
+
+      const recent = [...summary.daily].slice(-12).reverse();
+      const rows = recent.map((day) => `
+        <tr>
+          <td>${escapeText(day.label)}</td>
+          <td>${fmt.format(day.sessions)}</td>
+          <td>${fmt.format(day.purchases)}</td>
+          <td>${money.format(day.revenue)}</td>
+        </tr>
+      `).join('');
+      document.getElementById('dailyTable').innerHTML = `
+        <table><thead><tr><th>Date</th><th>Sessions</th><th>Purchases</th><th>Revenue</th></tr></thead><tbody>${rows}</tbody></table>
+      `;
+    }
+
+    function renderInsights() {
+      const insights = summary.business_insights || [];
+      document.getElementById('insights').innerHTML = insights.map((item) => `
+        <li>
+          <span class="insight-tag">${escapeText(item.category)}</span>
+          <strong>${escapeText(item.title)}</strong>
+          <p>${escapeText(item.insight)}</p>
+          <small><strong>Action:</strong> ${escapeText(item.recommended_action)}</small>
+        </li>
+      `).join('');
+    }
+
+    renderTrend();
+    renderFunnel();
+    renderBars('channels', summary.top_channels);
+    renderBars('countries', summary.top_countries);
+    renderBars('devices', summary.top_devices);
+    renderBars('events', summary.top_events);
+    renderTables();
+    renderInsights();
+  </script>
+</body>
+</html>
