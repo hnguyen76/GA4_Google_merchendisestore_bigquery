@@ -1,5 +1,7 @@
 # Google Merchandise Store GA4 KPI Dashboard
 
+https://hnguyen76.github.io/GA4_Google_merchendisestore_bigquery/
+
 Created by Hieu Nguyen
 
 This repository contains a professional KPI report and static GitHub Pages dashboard generated from the local GA4 BigQuery export for the Google Merchandise Store.
